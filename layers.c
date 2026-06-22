@@ -44,14 +44,13 @@ void rmsnorm(Tensor *in, Tensor *out, RMSWeights *weights, RMSActivations *acts,
     mmult(&acts->xhat, &weights->gamma, out);
 }
 
-void decoder(Tensor **in, DecoderWeights *weights, DecoderActivations *acts, Config *config) {
-    rmsnorm(*in, &acts->attn.X, &weights->rms1, &acts->rms1, config);
+void decoder(Tensor *in, DecoderWeights *weights, DecoderActivations *acts, Config *config) {
+    rmsnorm(in, &acts->attn.X, &weights->rms1, &acts->rms1, config);
     attention(&acts->attn.X, &acts->res1, &weights->attn, &acts->attn, config);
-    madd(*in, &acts->res1, &acts->res1);
+    madd(in, &acts->res1, &acts->res1);
     rmsnorm(&acts->res1, &acts->ff.X, &weights->rms2, &acts->rms2, config);
     ffn(&acts->ff.X, &acts->res2, &weights->ff, &acts->ff, config);
     madd(&acts->res1, &acts->res2, &acts->res2);
-    *in = &acts->res2;
 }
 
 void unembedding(Tensor *in, Tensor *out, Tensor *WE, Config *config) {
@@ -72,7 +71,8 @@ void forward_from(int layer, Tensor *in, Weights *weights, Activations *acts, Co
     for (; layer <= config->nlayers; layer++) {
         DecoderWeights *d_weights = &weights->layers[layer - 1];
         DecoderActivations *d_acts = &acts->layers[layer - 1];
-        decoder(&ptr, d_weights, d_acts, config);
+        decoder(ptr, d_weights, d_acts, config);
+        ptr = &d_acts->res2;
     }
 
     if (layer == config->nlayers + 1) {
