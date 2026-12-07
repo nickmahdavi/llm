@@ -36,7 +36,7 @@ void step(Tensor *t, Tensor *grad, float eta) {
 }
 
 void step_adamw(Tensor *w, Tensor *g, Tensor *m, Tensor *v, float beta1, float beta2, float b1t, float b2t, float lambda, float eta, float eps, float scale) {
-    for (int i = 0; i < tsize(w); i++) {
+    for (size_t i = 0; i < tsize(w); i++) {
         float gs = g->data[i] * scale;
         float mt = m->data[i] * beta1 + gs * (1 - beta1);
         float vt = v->data[i] * beta2 + gs * gs * (1 - beta2);
@@ -336,7 +336,7 @@ float crossentropy(Tensor *X, Tensor *y) {
 
 static inline float sqacc(Tensor *t) {
     float acc = 0;
-    for (int i = 0; i < tsize(t); i++) acc += t->data[i] * t->data[i];
+    for (size_t i = 0; i < tsize(t); i++) acc += t->data[i] * t->data[i];
     return acc;
 }
 

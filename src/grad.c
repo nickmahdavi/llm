@@ -93,6 +93,7 @@ void attention_back(Tensor *grad_in, Tensor *grad_out, AttnActivations *acts, At
     matmul_at(&acts->X, dK, grad_acc_WK);
     matmul_at(&acts->X, dV, grad_acc_WV);
 
+
     batch_mean(grad_acc_WO, &updates->WO, BS);
     batch_mean(grad_acc_WQ, &updates->WQ, BS);
     batch_mean(grad_acc_WK, &updates->WK, BS);
@@ -208,7 +209,7 @@ void adamw(int t, int batch, Weights *weights, Weights *grad, Weights *m, Weight
 }
 
 void zero_grad(Weights *grad, Config *config) {
-    #define ZERO(fld) for (int i = 0; i < tsize(&grad->fld); i++) grad->fld.data[i] = 0
+    #define ZERO(fld) for (size_t i = 0; i < tsize(&grad->fld); i++) grad->fld.data[i] = 0
     FOR_WEIGHTS(ZERO, config->nlayers);
     #undef ZERO
 }
